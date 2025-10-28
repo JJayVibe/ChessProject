@@ -1,0 +1,23 @@
+# FastAPI and server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# HTTP client for external APIs
+httpx==0.26.0
+requests==2.31.0
+
+# Chess engine and analysis
+python-chess==1.999
+stockfish==3.28.0
+
+# Database
+sqlalchemy==2.0.25
+aiosqlite==0.19.0
+
+# CORS
+python-multipart==0.0.6
+
+# Utilities
+python-dotenv==1.0.0

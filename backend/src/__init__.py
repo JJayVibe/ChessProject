@@ -1,0 +1,1 @@
+"""Chess Coach AI Backend"""

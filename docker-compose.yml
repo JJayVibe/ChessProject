@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chess-coach-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./backend/src:/app/src
+    environment:
+      - LICHESS_TOKEN=${LICHESS_TOKEN}
+      - OPENROUTER_KEY=${OPENROUTER_KEY}
+      - AI_MODEL=${AI_MODEL:-mistralai/mistral-7b-instruct}
+      - STOCKFISH_PATH=${STOCKFISH_PATH:-/usr/games/stockfish}
+      - ANALYSIS_DEPTH=${ANALYSIS_DEPTH:-15}
+      - STOCKFISH_THREADS=${STOCKFISH_THREADS:-1}
+      - STOCKFISH_HASH_MB=${STOCKFISH_HASH_MB:-128}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////data/chess_coach.db}
+      - BACKEND_HOST=${BACKEND_HOST:-0.0.0.0}
+      - BACKEND_PORT=${BACKEND_PORT:-8000}
+      - WORKERS=${WORKERS:-1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - MAX_GAMES_IMPORT=${MAX_GAMES_IMPORT:-20}
+      - ANALYSIS_TIMEOUT=${ANALYSIS_TIMEOUT:-60}
+      - CACHE_ENABLED=${CACHE_ENABLED:-true}
+    mem_limit: 800m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - chess-coach-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: chess-coach-frontend
+    restart: always
+    mem_limit: 200m
+    depends_on:
+      - backend
+    networks:
+      - chess-coach-network
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: chess-coach-nginx
+    restart: always
+    ports:
+      - "80:80"
+    mem_limit: 100m
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - chess-coach-network
+
+networks:
+  chess-coach-network:
+    driver: bridge
+
+volumes:
+  data:
+    driver: local

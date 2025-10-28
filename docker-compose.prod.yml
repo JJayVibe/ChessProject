@@ -1,0 +1,49 @@
+version: '3.8'
+
+# Production optimizations for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    restart: always
+    environment:
+      - LOG_LEVEL=WARNING
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Don't expose backend port directly in production
+    ports: []
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  nginx:
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Uncomment for SSL/TLS in production
+    # volumes:
+    #   - ./nginx/ssl:/etc/nginx/ssl:ro
+    #   - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
